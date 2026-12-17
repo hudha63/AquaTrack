@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,8 +71,116 @@ class _AgeScreenState extends ConsumerState<AgeScreen> {
           
           SizedBox(
             height: 230,
-            child: ListWheelScrollView(itemExtent: itemExtent, children: children),
-          )}
+            child: ListWheelScrollView.useDelegate(
+              controller: ageController,
+              itemExtent:55,
+              perspective:0.003,
+              diameterRatio: 1.8,
+              physics: const FixedExtentScrollPhysics(),
+
+              onSelectedItemChanged: (index){
+                ref.read(ageProvider.notifier).SelectAge(index + 10);
+              },
+
+              childDelegate: ListWheelChildBuilderDelegate(
+                childCount: 91,
+
+                builder: (context, index){
+                  final age = index + 10;
+                  final isSelected = selectedAge == age;
+
+                  return Center(
+                    child: AnimatedDefaultTextStyle(
+                     duration: const Duration(milliseconds: 200),
+                     style: TextStyle(
+                      fontSize: isSelected ? 32 : 23,
+                      fontWeight:isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
+                      color: isSelected
+                          ? primaryBlue
+                          :Colors.grey.shade400,
+
+
+                     ),
+
+                     child: Text('$age'),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+
+          const Spacer(),
+
+
+          Padding(
+            padding:const EdgeInsets.symmetric(horizontal: 30) ,
+
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+
+
+              children: [
+
+                CircleAvatar(
+                  radius: 30,
+                  backgroundColor: primaryBlue,
+
+                  child: IconButton(
+                    onPressed:(){ 
+                      Navigator.pop(context);
+                    },
+
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new,
+                      color: Colors.white,
+                    ),
+                ),
+                ),
+
+                SizedBox(
+                  width: 145,
+                  height:60,
+
+
+                  child: ElevatedButton(
+                    onPressed: (){
+
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: primaryBlue,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(40),
+                      ),
+                    ),
+
+                    child: const Text(
+                      'NEXT',
+                      style: TextStyle(
+                        fontSize: 20,
+                        color: Colors.white,
+                        ),
+                    ),
+
+                    
+
+                    
+                ),
+                ),
+              ],
+            ),
+          ),
+              const SizedBox(height: 40),
+          ],
+
+                     ),
+                     ),
+                  );
+                }
+              }
 
   Widget progressStep(IconData icon, String label, bool isActive) {
     return Padding(
@@ -102,4 +211,4 @@ class _AgeScreenState extends ConsumerState<AgeScreen> {
       ),
     );
   }
-}
+
